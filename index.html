@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Для Оли ❤️</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap');
+
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            background: linear-gradient(135deg, #ffe6e6 0%, #ffb3b3 100%);
+            font-family: 'Nunito', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+            color: #5c1a1a;
+        }
+
+        /* Основной сайт */
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px 30px;
+            border-radius: 30px;
+            box-shadow: 0 15px 35px rgba(200, 50, 50, 0.2);
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+            z-index: 10;
+            border: 3px solid #ffcccc;
+            position: relative;
+        }
+
+        h1 { font-size: 2.5rem; margin-top: 0; color: #e60026; font-weight: 900; letter-spacing: 1px; }
+        .subtitle { font-size: 1.2rem; margin-bottom: 25px; font-weight: 700; }
+        
+        #message-box {
+            font-size: 1.3rem; min-height: 80px; display: flex; align-items: center;
+            justify-content: center; margin-bottom: 30px; line-height: 1.5;
+            font-weight: 700; color: #8b0000; transition: opacity 0.5s ease;
+        }
+
+        button {
+            background: #ff4757; color: white; border: none; padding: 15px 30px;
+            font-size: 1.2rem; font-weight: bold; border-radius: 50px; cursor: pointer;
+            box-shadow: 0 5px 15px rgba(255, 71, 87, 0.4); transition: all 0.3s ease;
+            font-family: 'Nunito', sans-serif;
+        }
+
+        button:hover { background: #ff6b81; transform: translateY(-3px) scale(1.05); box-shadow: 0 8px 20px rgba(255, 71, 87, 0.6); }
+        button:active { transform: translateY(1px); }
+
+        /* Сердечки */
+        .heart {
+            position: absolute; bottom: -50px; color: #ff1a40; font-size: 24px;
+            user-select: none; pointer-events: none; animation: floatUp linear forwards; z-index: 1;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) rotate(0deg) scale(1); opacity: 1; }
+            100% { transform: translateY(-110vh) rotate(360deg) scale(1.5); opacity: 0; }
+        }
+
+        .bg-heart {
+            position: absolute; color: rgba(255, 255, 255, 0.7); font-size: 40px;
+            user-select: none; pointer-events: none; animation: floatUp linear infinite;
+        }
+
+        #black-heart {
+            position: fixed; bottom: 20px; right: 20px; font-size: 40px;
+            cursor: pointer; z-index: 50; animation: spin 4s linear infinite;
+            transition: top 0.1s ease, left 0.1s ease; user-select: none;
+        }
+
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        /* Экраны (Предисловие, Пауза, Победа) */
+        .overlay {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: rgba(26, 0, 0, 0.95); z-index: 100;
+            display: none; flex-direction: column; justify-content: center;
+            align-items: center; color: white; text-align: center; padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .overlay h2 { color: #ff4757; font-size: 2.5rem; margin-bottom: 20px; text-shadow: 0 0 10px rgba(255, 71, 87, 0.5); }
+        .overlay p { font-size: 1.2rem; max-width: 600px; line-height: 1.6; margin-bottom: 20px; }
+        
+        .controls-info {
+            background: rgba(255, 255, 255, 0.1); padding: 20px; border-radius: 15px;
+            margin-bottom: 30px; border: 1px solid #ff4757;
+        }
+
+        #game-canvas {
+            background: #2b0000; border: 3px solid #ff4757;
+            box-shadow: 0 0 30px rgba(255, 71, 87, 0.4); max-width: 95vw; max-height: 80vh;
+        }
+
+        #game-ui {
+            position: absolute; top: 20px; left: 20px; right: 20px;
+            display: flex; justify-content: space-between; color: white;
+            font-size: 24px; font-weight: bold; pointer-events: none; z-index: 101;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="hearts-container"></div>
+
+    <div class="card">
+        <h1>Олечка, поправляйся!</h1>
+        <div class="subtitle">Ты мое самое любимое чудо на свете</div>
+        <div id="message-box">Я очень сильно тебя люблю и желаю тебе скорейшего выздоровления!</div>
+        <button onclick="nextMessage()">Нажми сюда ❤️</button>
+    </div>
+
+    <div id="black-heart">🖤</div>
+
+    <!-- Предисловие и Обучение -->
+    <div id="intro-screen" class="overlay">
+        <h2>Это сражение за твое здоровье!</h2>
+        <p>Ты должна защитить свой организм от вирусов и микробов. Собери 300 очков, чтобы одержать победу и почувствовать себя лучше!</p>
+        <div class="controls-info">
+            <p><b>Управление:</b></p>
+            <p>Движение: WASD или Стрелки</p>
+            <p>Стрельба: Пробел</p>
+            <p>Пауза: Esc</p>
+        </div>
+        <button onclick="startGame()">В бой!</button>
+        <button onclick="startGame()" style="background: #333; margin-top: 15px; font-size: 1rem;">Пропустить обучение</button>
+    </div>
+
+    <!-- Игра -->
+    <div id="game-wrapper" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; justify-content: center; align-items: center; background: #1a0000; z-index: 100;">
+        <div id="game-ui">
+            <span>Очки: <span id="score">0</span> / 300</span>
+            <span>Здоровье: <span id="health">100</span></span>
+        </div>
+        <canvas id="game-canvas" width="800" height="500"></canvas>
+    </div>
+
+    <!-- Пауза -->
+    <div id="pause-screen" class="overlay">
+        <h2>Пауза</h2>
+        <p>Отдохни немного. Твой организм набирается сил.</p>
+        <button onclick="togglePause()">Продолжить бой</button>
+    </div>
+
+    <!-- Победа -->
+    <div id="win-screen" class="overlay" style="background: rgba(255, 230, 230, 0.95); color: #5c1a1a;">
+        <h2 style="color: #00b894;">Победа! Болезнь отступила!</h2>
+        <p>Ты справилась! Твой организм полон сил, а я невероятно сильно тобой горжусь и люблю тебя!</p>
+        <button onclick="returnToMain()">Вернуться к пожеланиям</button>
+    </div>
+
+    <script>
+        // --- ЛОГИКА САЙТА ---
+        const messages = [
+            "Я очень сильно тебя люблю и желаю тебе скорейшего выздоровления!",
+            "Каждую секунду я думаю о тебе. Скорее поправляйся, милая!",
+            "Ты самая лучшая девочка на свете. Мое сердце бьется только для тебя.",
+            "Желаю тебе много сил и тепла. Я тебя бесконечно сильно люблю.",
+            "Пусть болезнь уходит поскорее. Ты нужна мне здоровая и счастливая!",
+            "Обнимаю тебя крепко крепко. Знай, что я всегда рядом и очень сильно люблю тебя.",
+            "Мое самое большое желание сейчас это твое хорошее самочувствие. Ты мое все."
+        ];
+
+        let currentIndex = 0;
+        const messageBox = document.getElementById('message-box');
+
+        function nextMessage() {
+            messageBox.style.opacity = 0;
+            setTimeout(() => {
+                currentIndex = (currentIndex + 1) % messages.length;
+                messageBox.innerText = messages[currentIndex];
+                messageBox.style.opacity = 1;
+                spawnHearts(10);
+            }, 500);
+        }
+
+        function spawnHearts(count) {
+            for (let i = 0; i < count; i++) {
+                const heart = document.createElement('div');
+                heart.classList.add('heart');
+                heart.innerText = ['❤️', '💖', '💕', '💗', '💓', '💘'][Math.floor(Math.random() * 6)];
+                heart.style.left = Math.random() * 100 + 'vw';
+                const size = Math.random() * 25 + 15;
+                heart.style.fontSize = size + 'px';
+                const duration = Math.random() * 3 + 3;
+                heart.style.animationDuration = duration + 's';
+                document.body.appendChild(heart);
+                setTimeout(() => heart.remove(), duration * 1000);
+            }
+        }
+
+        setInterval(() => spawnHearts(3), 150);
+
+        for(let i=0; i<30; i++) {
+            const bgHeart = document.createElement('div');
+            bgHeart.classList.add('bg-heart');
+            bgHeart.innerText = '❤️';
+            bgHeart.style.left = Math.random() * 100 + 'vw';
+            bgHeart.style.top = Math.random() * 100 + 'vh';
+            bgHeart.style.fontSize = (Math.random() * 60 + 20) + 'px';
+            bgHeart.style.animationDuration = (Math.random() * 8 + 8) + 's';
+            document.body.appendChild(bgHeart);
+        }
+
+        // --- ЛОГИКА ЧЕРНОГО СЕРДЕЧКА ---
+        const blackHeart = document.getElementById('black-heart');
+        let dodgeCount = 0;
+        let isCooldown = false;
+
+        function dodge() {
+            if (isCooldown) return;
+            if (dodgeCount >= 15) {
+                document.getElementById('intro-screen').style.display = 'flex';
+                blackHeart.style.display = 'none';
+                return;
+            }
+            isCooldown = true;
+            dodgeCount++;
+            const x = Math.random() * (window.innerWidth - 60);
+            const y = Math.random() * (window.innerHeight - 60);
+            blackHeart.style.left = x + 'px';
+            blackHeart.style.top = y + 'px';
+            blackHeart.style.bottom = 'auto';
+            blackHeart.style.right = 'auto';
+            setTimeout(() => isCooldown = false, 150);
+        }
+
+        blackHeart.addEventListener('mouseover', dodge);
+        blackHeart.addEventListener('touchstart', (e) => { e.preventDefault(); dodge(); });
+
+        // --- ИГРА ---
+        const canvas = document.getElementById('game-canvas');
+        const ctx = canvas.getContext('2d');
+        const gameWrapper = document.getElementById('game-wrapper');
+        const pauseScreen = document.getElementById('pause-screen');
+        const winScreen = document.getElementById('win-screen');
+        
+        let gameRunning = false;
+        let isPaused = false;
+        let animationId;
+        let score = 0;
+        let health = 100;
+        let spawnInterval;
+
+        const player = { x: canvas.width / 2 - 20, y: canvas.height - 60, w: 40, h: 40, speed: 6 };
+        const keys = {};
+        const bullets = [];
+        const enemies = [];
+
+        window.addEventListener('keydown', (e) => {
+            keys[e.code] = true;
+            if (e.code === 'Escape' && gameRunning) togglePause();
+            if (e.code === 'Space' && gameRunning && !isPaused) shoot();
+        });
+        window.addEventListener('keyup', (e) => { keys[e.code] = false; });
+
+        function startGame() {
+            document.getElementById('intro-screen').style.display = 'none';
+            gameWrapper.style.display = 'flex';
+            gameRunning = true;
+            isPaused = false;
+            score = 0;
+            health = 100;
+            bullets.length = 0;
+            enemies.length = 0;
+            document.getElementById('score').innerText = score;
+            document.getElementById('health').innerText = health;
+            player.x = canvas.width / 2 - 20;
+            player.y = canvas.height - 60;
+            
+            clearInterval(spawnInterval);
+            spawnInterval = setInterval(spawnEnemy, 800);
+            
+            gameLoop();
+        }
+
+        function togglePause() {
+            if (!gameRunning) return;
+            isPaused = !isPaused;
+            pauseScreen.style.display = isPaused ? 'flex' : 'none';
+            if (!isPaused) gameLoop();
+        }
+
+        function shoot() {
+            bullets.push({ x: player.x + player.w / 2 - 5, y: player.y, w: 10, h: 20, speed: 8 });
+        }
+
+        function spawnEnemy() {
+            if (!gameRunning || isPaused) return;
+            enemies.push({
+                x: Math.random() * (canvas.width - 40),
+                y: -50, w: 40, h: 40,
+                speed: 1.5 + Math.random() * 1.5,
+                type: Math.random() < 0.5 ? '🦠' : '🤧'
+            });
+        }
+
+        function update() {
+            if (isPaused) return;
+
+            if (keys['ArrowLeft'] || keys['KeyA']) player.x -= player.speed;
+            if (keys['ArrowRight'] || keys['KeyD']) player.x += player.speed;
+            if (keys['ArrowUp'] || keys['KeyW']) player.y -= player.speed;
+            if (keys['ArrowDown'] || keys['KeyS']) player.y += player.speed;
+
+            if (player.x < 0) player.x = 0;
+            if (player.x + player.w > canvas.width) player.x = canvas.width - player.w;
+            if (player.y < 0) player.y = 0;
+            if (player.y + player.h > canvas.height) player.y = canvas.height - player.h;
+
+            for (let i = bullets.length - 1; i >= 0; i--) {
+                bullets[i].y -= bullets[i].speed;
+                if (bullets[i].y < -20) bullets.splice(i, 1);
+            }
+
+            for (let i = enemies.length - 1; i >= 0; i--) {
+                let e = enemies[i];
+                e.y += e.speed;
+
+                if (e.x < player.x + player.w && e.x + e.w > player.x &&
+                    e.y < player.y + player.h && e.y + e.h > player.y) {
+                    health -= 20;
+                    enemies.splice(i, 1);
+                    document.getElementById('health').innerText = health;
+                    
+                    if (health <= 0) {
+                        // Смерть
+                        gameRunning = false;
+                        clearInterval(spawnInterval);
+                        alert('Болезнь победила. Страница перезагрузится, чтобы ты попробовала снова!');
+                        window.location.reload(); 
+                    }
+                    continue;
+                }
+
+                for (let j = bullets.length - 1; j >= 0; j--) {
+                    let b = bullets[j];
+                    if (e.x < b.x + b.w && e.x + e.w > b.x && e.y < b.y + b.h && e.y + e.h > b.y) {
+                        enemies.splice(i, 1);
+                        bullets.splice(j, 1);
+                        score += 10;
+                        document.getElementById('score').innerText = score;
+                        
+                        if (score >= 300) {
+                            // Победа
+                            gameRunning = false;
+                            clearInterval(spawnInterval);
+                            winScreen.style.display = 'flex';
+                            gameWrapper.style.display = 'none';
+                        }
+                        break;
+                    }
+                }
+                if (e.y > canvas.height) enemies.splice(i, 1);
+            }
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.font = "40px Arial";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            
+            ctx.fillText("🐱", player.x + player.w / 2, player.y + player.h / 2);
+
+            ctx.fillStyle = "#00ffcc";
+            for (let b of bullets) {
+                ctx.beginPath();
+                ctx.arc(b.x + 5, b.y + 10, 5, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            ctx.font = "35px Arial";
+            for (let e of enemies) {
+                ctx.fillText(e.type, e.x + e.w / 2, e.y + e.h / 2);
+            }
+        }
+
+        function gameLoop() {
+            if (!gameRunning || isPaused) return;
+            update();
+            draw();
+            animationId = requestAnimationFrame(gameLoop);
+        }
+
+        function returnToMain() {
+            winScreen.style.display = 'none';
+            document.querySelector('.card').style.display = 'block';
+            blackHeart.style.display = 'block';
+            // Сбрасываем сердечко, чтобы можно было сыграть еще раз
+            dodgeCount = 0;
+            blackHeart.style.bottom = '20px';
+            blackHeart.style.right = '20px';
+            blackHeart.style.left = 'auto';
+            blackHeart.style.top = 'auto';
+        }
+    </script>
+</body>
+</html>
